@@ -4,6 +4,3 @@
 
 # Mac Files
 .DS_Store
-
-# git
-symlink.gitconfig.local

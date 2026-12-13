@@ -41,29 +41,6 @@ fail () {
   exit
 }
 
-setup_gitconfig () {
-  if ! [ -f git/symlink.gitconfig.local ]
-  then
-    info 'setup gitconfig'
-
-    git_credential='cache'
-    if [ "$(uname -s)" == "Darwin" ]
-    then
-      git_credential='osxkeychain'
-    fi
-
-    user ' - What is your github author name?'
-    read -e git_authorname
-    user ' - What is your github author email?'
-    read -e git_authoremail
-
-    sed -e "s/AUTHORNAME/$git_authorname/g" -e "s/AUTHOREMAIL/$git_authoremail/g" -e "s/GIT_CREDENTIAL_HELPER/$git_credential/g" ~/repositories/dotfiles/git/symlink.gitconfig.local.example > ~/repositories/dotfiles/git/symlink.gitconfig.local
-
-    success 'gitconfig'
-  fi
-}
-
-
 link_file () {
   local src=$1 dst=$2
 
@@ -200,10 +177,6 @@ install_tmux_plugins() {
 main () {
   verify_dependencies
   echo ''
-  if [ "$1" != "--skip-git" ]
-  then
-  setup_gitconfig
-  fi
   install_dotfiles
   echo ''
   if ping -c 1 8.8.8.8 &> /dev/null
