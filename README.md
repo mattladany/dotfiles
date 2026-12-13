@@ -1,6 +1,5 @@
 # My Dotfiles
 
-[![Build Status](https://travis-ci.com/mattladany/dotfiles.svg?branch=master)](https://travis-ci.com/mattladany/dotfiles)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](https://raw.githubusercontent.com/mattladany/dotfiles/master/LICENSE)
 
 These are my configuration and customization files. Files in this repository are symlinked to the user's home (/home/{user}) directory using the _bootstrap.sh_ script.
@@ -31,7 +30,6 @@ cd dotfiles
   * [ ] `git/symlink.gitconfig.local.example`
   * [ ] `tmux/symlink.tmux.conf`
   * [ ] `vim/symlink.vimrc`
-  * [ ] `idea/.ideavimrc`
 * [ ] Swap Travis CI for GitHub Actions
 * [ ] Swap `install/bootstrap.sh` for chezmoi
 * [ ] Swap the custom `PS1` prompt for Starship
