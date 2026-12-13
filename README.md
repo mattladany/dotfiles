@@ -23,6 +23,13 @@ cd dotfiles
 ```
 
 ## To Do's
-* Ansible-ize this to avoid silly script issues
-* Cross-platform reliability (Mac, Arch, Centos, Ubuntu, etc.).
-* Research and display a more accurate version range.
+- [ ] Update each symlink file one by one to make sure it works with today's versions
+  - [ ] `bash/symlink.bash_profile`
+  - [ ] `bash/symlink.bashrc`
+  - [ ] `git/symlink.gitconfig.local.example`
+  - [ ] `tmux/symlink.tmux.conf`
+  - [ ] `vim/symlink.vimrc`
+  - [ ] `idea/.ideavimrc`
+- [ ] Swap Travis CI for GitHub Actions
+- [ ] Swap `install/bootstrap.sh` for chezmoi
+- [ ] Swap the custom `PS1` prompt for Starship
