@@ -26,7 +26,7 @@ cd dotfiles
 
 * [ ] Update each symlink file one by one to make sure it works with today's versions
   * [x] `bash/symlink.bash_profile`
-  * [ ] `bash/symlink.bashrc`
+  * [x] `bash/symlink.bashrc`
   * [ ] `git/symlink.gitconfig.local.example`
   * [ ] `tmux/symlink.tmux.conf`
   * [ ] `vim/symlink.vimrc`

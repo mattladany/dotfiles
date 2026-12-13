@@ -2,6 +2,13 @@
 
 # .bashrc by Matt Ladany
 
+# Only run in interactive shells, so aliases and prompt settings don't leak
+# into scripts
+case $- in
+  *i*) ;;
+  *) return ;;
+esac
+
 # don't put duplicate lines or lines starting with space in the history.
 # See bash(1) for more options
 HISTCONTROL=ignoreboth
@@ -10,12 +17,17 @@ HISTCONTROL=ignoreboth
 shopt -s histappend
 
 # for setting history length see HISTSIZE and HISTFILESIZE in bash(1)
-HISTSIZE=1000
-HISTFILESIZE=2000
+HISTSIZE=10000
+HISTFILESIZE=20000
 
-# Adding colors to ls output
-export CLICOLOR=1
-export LSCOLORS=ExFxCxDxBxegedabagacad
+# Adding colors to ls output (GNU ls, as on Linux and Git Bash, uses
+# --color; BSD ls, as on macOS, uses CLICOLOR/LSCOLORS)
+if ls --color=auto -d . >/dev/null 2>&1; then
+  alias ls='ls --color=auto'
+else
+  export CLICOLOR=1
+  export LSCOLORS=ExFxCxDxBxegedabagacad
+fi
 
 ################################### Aliases ####################################
 
@@ -29,9 +41,15 @@ alias cd.5='cd ../../../../../'
 # ls preferences
 alias lh='ls -dh .*'
 alias la='ls -Ah'
-alias ll='ls -lh@'
 alias lt='ls -ltrh'
 alias lla='ls -AlhH'
+
+# -@ (show extended attributes) only exists in macOS's ls
+if [ "$(uname -s)" = "Darwin" ]; then
+  alias ll='ls -lh@'
+else
+  alias ll='ls -lh'
+fi
 
 # Clear
 alias cl='clear'
@@ -60,5 +78,7 @@ if [[ $TMUX_PANE ]]; then
   HISTFILE=$HOME/.bash_history_tmux_${TMUX_PANE:1}
 fi
 
-# Command Prompt
-export PS1='[$(whoami)@$(hostname)] [${PWD/#$HOME/'~'}]$ '
+# Command Prompt: [user@host] [~/current/dir]$
+# Bash's own \u, \h and \w escapes avoid running whoami and hostname at every
+# prompt. Not exported, so other shells don't inherit bash-only escapes.
+PS1='[\u@\h] [\w]\$ '
