@@ -2,37 +2,48 @@
 #
 #.bash_profile by Matt Ladany
 
-# sourcing .bashrc  if it exists
-if [ -z "$HOME/.bashrc" ] ; then
-      source $HOME/.bashrc
+# Homebrew (Apple Silicon installs to /opt/homebrew, which isn't on the default PATH)
+if [ -x /opt/homebrew/bin/brew ]; then
+  eval "$(/opt/homebrew/bin/brew shellenv)"
 fi
 
-if [ -z "$HOME/.git-completion.bash" ]; then
-    source $HOME/.git-completion.bash
+# Rust (rustup's env script adds ~/.cargo/bin to PATH)
+if [ -f "$HOME/.cargo/env" ]; then
+  source "$HOME/.cargo/env"
 fi
 
-NEW_PATHS=""
+# Append a directory to PATH if it exists and isn't already there
+path_append () {
+  if [ -d "$1" ]; then
+    case ":$PATH:" in
+      *":$1:"*) ;;
+      *) PATH="$PATH:$1" ;;
+    esac
+  fi
+}
 
-if [ -z "/opt/gradle/bin" ]; then
-  NEW_PATHS="$NEW_PATHS:/opt/gradle/bin"
+path_append /opt/gradle/bin
+path_append /opt/maven/bin
+path_append /Library/TeX/texbin  # MacTeX's year-independent symlink
+
+# Claude Code (native installer puts it in ~/.local/bin; claude.exe on Windows)
+if [ -x "$HOME/.local/bin/claude" ] || [ -x "$HOME/.local/bin/claude.exe" ]; then
+  path_append "$HOME/.local/bin"
 fi
+export PATH
+unset -f path_append
 
-if [ -z "/opt/maven/bin" ]; then
-  NEW_PATHS="$NEW_PATHS:/opt/maven/bin"
+# git tab completion
+if [ -f "$HOME/.git-completion.bash" ]; then
+  source "$HOME/.git-completion.bash"
 fi
-
-if [ -z "$HOME/.cargo/bin" ]; then
-  NEW_PATHS="$NEW_PATHS:$HOME/.cargo/bin"
-fi
-
-if [ -z "/usr/local/texlive/2019/bin/x86_64-darwin" ]; then
-  NEW_PATHS="$NEW_PATHS:/usr/local/texlive/2019/bin/x86_64-darwin"
-fi
-
-# setting the PATH environment variable
-export PATH="$PATH:$NEW_PATHS"
 
 # macOS-specific values
-if [ "$(uname -s)" == "Darwin" ]; then
+if [ "$(uname -s)" = "Darwin" ]; then
   defaults write NSGlobalDomain ApplePressAndHoldEnabled -bool false
+fi
+
+# sourcing .bashrc if it exists (last, so it sees the full PATH)
+if [ -f "$HOME/.bashrc" ]; then
+  source "$HOME/.bashrc"
 fi
