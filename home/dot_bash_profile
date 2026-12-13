@@ -26,10 +26,8 @@ path_append /opt/gradle/bin
 path_append /opt/maven/bin
 path_append /Library/TeX/texbin  # MacTeX's year-independent symlink
 
-# Claude Code (native installer puts it in ~/.local/bin; claude.exe on Windows)
-if [ -x "$HOME/.local/bin/claude" ] || [ -x "$HOME/.local/bin/claude.exe" ]; then
-  path_append "$HOME/.local/bin"
-fi
+# User-installed binaries (chezmoi, Claude Code's native installer, etc.)
+path_append "$HOME/.local/bin"
 export PATH
 unset -f path_append
 
