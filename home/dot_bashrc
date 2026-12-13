@@ -55,11 +55,11 @@ fi
 alias cl='clear'
 alias c='clear'
 
-# Dotfile aliases
-alias bashrc='vi ~/.bashrc'
-alias bashprof='vi ~/.bash_profile'
-alias vimrc='vi ~/.vimrc'
-alias tconf='vi ~/.tmux.conf'
+# Dotfile aliases (edit the chezmoi source, then apply it to ~)
+alias bashrc='chezmoi edit --apply ~/.bashrc'
+alias bashprof='chezmoi edit --apply ~/.bash_profile'
+alias vimrc='chezmoi edit --apply ~/.vimrc'
+alias tconf='chezmoi edit --apply ~/.tmux.conf'
 
 # Git aliases
 alias gpull='git pull'  # pull

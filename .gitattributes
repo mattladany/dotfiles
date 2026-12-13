@@ -1,3 +1,5 @@
-colors/vim-colors/**         linguist-vendored
-symlink.vimrc         linguist-language=vim
-symlink.tmux.conf     linguist-language=Shell
+home/dot_vim/colors/**  linguist-vendored
+home/dot_vimrc          linguist-language=vim
+home/dot_tmux.conf      linguist-language=Shell
+home/dot_bashrc         linguist-language=Shell
+home/dot_bash_profile   linguist-language=Shell

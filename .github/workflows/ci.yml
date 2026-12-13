@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      TERM: xterm-256color
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo apt-get update && sudo apt-get install -y vim tmux
+
+      # SC1090/SC1091: shellcheck can't follow files sourced from $HOME
+      - name: shellcheck
+        run: shellcheck --shell=bash --exclude=SC1090,SC1091 home/dot_bashrc home/dot_bash_profile
+
+      - name: Apply dotfiles (same command as the README)
+        run: sh -c "$(curl -fsLS get.chezmoi.io)" -- -b ~/.local/bin init --apply --source "$GITHUB_WORKSPACE"
+
+      # -N: vim started with -u keeps 'compatible' on, which breaks line continuation
+      - name: vim loads without errors
+        run: |
+          vim -N -es -u ~/.vimrc -i NONE -c 'PlugInstall --sync' -c qa
+          vim -N -es -u ~/.vimrc -i NONE -c 'redir! > vim.log' -c 'silent messages' -c 'redir END' -c qa
+          cat vim.log
+          ! grep -E 'E[0-9]+:' vim.log
+
+      - name: tmux loads without errors
+        run: |
+          tmux new-session -d
+          tmux source-file ~/.tmux.conf
