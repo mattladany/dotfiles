@@ -24,11 +24,11 @@ cd dotfiles
 
 ## To Do's
 
-* [ ] Update each symlink file one by one to make sure it works with today's versions
+* [x] Update each symlink file one by one to make sure it works with today's versions
   * [x] `bash/symlink.bash_profile`
   * [x] `bash/symlink.bashrc`
   * [x] `tmux/symlink.tmux.conf`
-  * [ ] `vim/symlink.vimrc`
+  * [x] `vim/symlink.vimrc`
 * [ ] Swap Travis CI for GitHub Actions
 * [ ] Swap `install/bootstrap.sh` for chezmoi
 * [ ] Swap the custom `PS1` prompt for Starship

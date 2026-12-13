@@ -2,8 +2,6 @@
 " .vimrc by mattladany {{{
 " ==============================================================================
 
-let s:darwin = has('mac')
-
 " }}}
 " ==============================================================================
 " General Settings {{{
@@ -15,12 +13,10 @@ set visualbell
 
 " Color Settings
 syntax enable
-if has('mac')
-    set term=screen-256color
-endif
 set background=dark
 let g:hybrid_custom_term_colors=256
-colorscheme hybrid "hybrid.vim colors
+" silent! so a machine without the color files still starts cleanly
+silent! colorscheme hybrid "hybrid.vim colors
 "let g:solarized_termcolors=256
 "colorscheme solarized "solarized.vim colors
 
@@ -31,7 +27,8 @@ set shiftwidth=4
 set expandtab
 set autoindent
 
-" Search settings
+" Search settings (smartcase only works together with ignorecase)
+set ignorecase
 set smartcase
 set hlsearch
 hi search cterm=NONE ctermfg=black ctermbg=LightGreen
@@ -75,8 +72,9 @@ vnoremap <silent> /   :norm i//<CR>
 vnoremap <silent> nx :norm x<CR>
 vnoremap <silent> nxx :norm xx<CR>
 
-" Unhighlight text
+" Unhighlight text (most terminals send Ctrl-/ as Ctrl-_)
 nnoremap <C-/> :nohl<CR>
+nnoremap <C-_> :nohl<CR>
 
 " Searching
 inoremap <C-f> <Esc>/
@@ -141,7 +139,6 @@ inoremap <expr> "   SkipClosing('"')
 command! W  w
 command! Wq wq
 command! WQ wq
-command! WQ wq
 
 " }}}
 " ==============================================================================
@@ -159,51 +156,25 @@ call plug#begin('~/.vim/plugged')
 
 Plug 'vim-airline/vim-airline' " statusline
 Plug 'vim-airline/vim-airline-themes' " statusline color themes
-Plug 'zxqfl/tabnine-vim' " autocomplete
 Plug 'tpope/vim-fugitive' " git integration
 Plug 'tomasiser/vim-code-dark' " theme used for vim-airline
-Plug 'scrooloose/nerdtree' " vim file explorer
+Plug 'preservim/nerdtree' " vim file explorer
 Plug 'tpope/vim-obsession' " saving sessions through restart
-"Plug 'vim-syntastic/syntastic' " static syntax checking
 Plug 'neovimhaskell/haskell-vim' " haskell vim settings
-Plug 'vim-scripts/calendar.vim--Matsumoto' " open a vim calendar
+Plug 'mattn/calendar-vim' " open a vim calendar
 Plug 'tmux-plugins/vim-tmux' " .tmux.conf syntax highlighting and shortcuts
 Plug 'vim-latex/vim-latex' " latex vim syntax highlighting
 
 call plug#end()
 
-" Getting old vim-powerline symbols
-let g:airline_symbols = {}
-let g:airline_left_sep = '⮀'
-let g:airline_left_alt_sep = '⮁'
-let g:airline_right_sep = '⮂'
-let g:airline_right_alt_sep = '⮃'
-let g:airline_symbols.branch = '⭠'
-let g:airline_symbols.readonly = '⭤'
-let g:airline_symbols.linenr = '⭡'
+" Powerline symbols (needs a Powerline or Nerd Font in the terminal)
+let g:airline_powerline_fonts = 1
 
 " Airline settings
 " TODO: Changing the layout for section z of airline
-let g_airline_section_x = "%{ObsessionStatus()}"
+let g:airline_section_x = "%{ObsessionStatus()}"
 let g:airline#extensions#tabline#enabled = 1
 let g:airline_theme = 'codedark' " theme
-let g:bufferline_echo = 1
-
-" Syntastic settings
-set statusline+=%#warningmsg#
-set statusline+=%{SyntasticStatuslineFlag()}
-set statusline+=%*
-
-"let g:syntastic_always_populate_loc_list = 1
-"let g:syntastic_auto_loc_list = 1
-"let g:syntastic_check_on_open = 1
-"let g:syntastic_check_on_wq = 0
-
-" Ctrlp settings
-let g:ctrlp_map = '<c-p>'
-let g:ctrlp_cmd = 'CtrlP'
-let g:ctrlp_working_path_mode = 'ra'
-let g:ctrlp_user_command = 'find %s -type f'
 
 " PlugInstall shortcut
 command! PI PlugInstall
@@ -219,15 +190,12 @@ command! C Calendar
 " Persistent Undo/Redo {{{
 " ==============================================================================
 
-let vimDir = '$HOME/.vim'
-let &runtimepath.=','.vimDir
-
 if has('persistent_undo')
-    let myUndoDir = expand(vimDir . '/undo')
-
-    call system('mkdir ' . vimDir)
-    call system('mkdir ' . myUndoDir)
-    let &undodir = myUndoDir
+    let s:undoDir = expand('~/.vim/undo')
+    if !isdirectory(s:undoDir)
+        call mkdir(s:undoDir, 'p')
+    endif
+    let &undodir = s:undoDir
     set undofile
 endif
 
@@ -236,72 +204,74 @@ endif
 " File-specific Options {{{
 " ==============================================================================
 
-if has("autocmd")
-
+" In a group that's cleared first, so re-sourcing this file doesn't add
+" duplicate autocommands
+augroup vimrc_filetypes
+    autocmd!
     autocmd FileType text               call SetTextOptions()
     autocmd FileType java               call SetJavaOptions()
-    autocmd FileType c,cpp,rs            call SetSystemOptions()
+    autocmd FileType c,cpp              call SetSystemOptions()
     autocmd FileType ruby               call SetRubyOptions()
-    autocmd FileType html,xml,xslt,yml  call SetMarkupOptions()
+    autocmd FileType html,xml,xslt,yaml call SetMarkupOptions()
     autocmd FileType haskell            call SetFunctionalPLOptions()
     autocmd FileType bash,sh            call SetBashOptions()
-    autocmd FileType conf,vim           call SetIndentFour()
+    autocmd FileType conf,vim,rust      call SetIndentFour()
+augroup END
 
-endif
-
-function SetIndentTwo()
+function! SetIndentTwo()
     setlocal sw=2 ts=2
 endf
 
-function SetIndentFour()
+function! SetIndentFour()
     setlocal sw=4 ts=4
 endf
 
-function SetBashOptions()
+function! SetBashOptions()
     call SetIndentTwo()
 endf
 
-function SetRubyOptions()
+function! SetRubyOptions()
     call SetIndentTwo()
 endf
 
-function SetMarkupOptions()
+" Mappings below use <buffer> so they only apply to files of that type
+function! SetMarkupOptions()
     call SetIndentTwo()
-    inoremap < <><Left>
-    inoremap <expr> > SkipClosing('>')
+    inoremap <buffer> < <><Left>
+    inoremap <buffer> <expr> > SkipClosing('>')
 endf
 
-function SetTextOptions()
+function! SetTextOptions()
     call SetIndentFour()
 endf
 
-function SetJavaOptions()
+function! SetJavaOptions()
     call SetIndentFour()
 
     " Shortcut for the basic java print statement
-    inoremap sout<CR> System.out.println();<Left><Left>
+    inoremap <buffer> sout<CR> System.out.println();<Left><Left>
 
     " Shortcut for the main() function
-    imap main<CR> public static void main(String[] args) {<CR>
+    imap <buffer> main<CR> public static void main(String[] args) {<CR>
 
     "**** Javadoc comments ****
     " Function.
-    inoremap /**<CR> /**<CR><CR><BS>/<Up><Space>
-    imap jf /**<CR>
+    inoremap <buffer> /**<CR> /**<CR><CR><BS>/<Up><Space>
+    imap <buffer> jf /**<CR>
 
     " Class
-    inoremap /**c /**<CR><CR>@author Matt Ladany<CR>@version 1.0<CR>/<Up><Up><Up><Space>
-    imap jc /**c
+    inoremap <buffer> /**c /**<CR><CR>@author Matt Ladany<CR>@version 1.0<CR>/<Up><Up><Up><Space>
+    imap <buffer> jc /**c
 
     " General
-    inoremap /*<Space> /*  */<Left><Left><Left>
+    inoremap <buffer> /*<Space> /*  */<Left><Left><Left>
 endf
 
-function SetCandCPPOptions()
+function! SetSystemOptions()
     call SetIndentTwo()
 endf
 
-function SetFunctionalPLOptions()
+function! SetFunctionalPLOptions()
     call SetIndentTwo()
 endf
 " }}}
