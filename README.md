@@ -1,6 +1,6 @@
 # My Dotfiles
 
-[![License](https://img.shields.io/badge/License-MIT-blue.svg)](https://raw.githubusercontent.com/mattladany/dotfiles/master/LICENSE)
+[![CI](https://github.com/mattladany/dotfiles/actions/workflows/ci.yml/badge.svg)](https://github.com/mattladany/dotfiles/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/License-MIT-blue.svg)](https://raw.githubusercontent.com/mattladany/dotfiles/master/LICENSE)
 
 These are my configuration and customization files for Linux, managed with [chezmoi](https://www.chezmoi.io/). The files chezmoi copies into `$HOME` live in [`home/`](home).
 
@@ -47,6 +47,6 @@ Machines set up with the old `install/bootstrap.sh` have `~/.bashrc` and friends
   * [x] `bash/symlink.bashrc`
   * [x] `tmux/symlink.tmux.conf`
   * [x] `vim/symlink.vimrc`
-* [ ] Swap Travis CI for GitHub Actions
+* [x] Swap Travis CI for GitHub Actions
 * [x] Swap `install/bootstrap.sh` for chezmoi
 * [ ] Swap the custom `PS1` prompt for Starship

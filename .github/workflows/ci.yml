@@ -1,0 +1,99 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      # SC1090/SC1091: shellcheck can't follow files sourced from $HOME
+      - name: shellcheck
+        run: shellcheck --shell=bash --exclude=SC1090,SC1091 home/dot_bashrc home/dot_bash_profile
+
+  test:
+    name: test (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    container: ${{ matrix.container }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: ubuntu-latest
+            container: ''
+          - name: debian-stable
+            container: debian:stable
+    env:
+      TERM: xterm-256color
+    steps:
+      - name: Install packages (Debian)
+        if: matrix.container != ''
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates curl git vim tmux
+
+      - name: Install packages (Ubuntu)
+        if: matrix.container == ''
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y vim tmux
+
+      - uses: actions/checkout@v5
+
+      # In the container the checkout is owned by a different user than root
+      - name: Trust the checkout
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      # Same command as the README, so this tests the documented install path
+      - name: Install chezmoi
+        run: |
+          cd "$HOME"
+          sh -c "$(curl -fsLS get.chezmoi.io)" -- -b "$HOME/.local/bin"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Apply dotfiles
+        run: chezmoi init --apply --source "$GITHUB_WORKSPACE"
+
+      - name: Check files landed
+        run: |
+          for f in .bashrc .bash_profile .vimrc .tmux.conf .vim/colors/hybrid.vim .vim/colors/solarized.vim; do
+            test -f "$HOME/$f" || { echo "missing ~/$f"; exit 1; }
+          done
+
+      - name: bash starts cleanly
+        run: |
+          # A login + interactive shell sources .bash_profile, which sources .bashrc.
+          # Without a terminal, bash itself warns about job control: ignore that.
+          bash -lic 'command -v chezmoi && type bashrc' 2> bash-stderr.txt
+          grep -vE 'cannot set terminal process group|no job control in this shell' bash-stderr.txt > bash-errors.txt || true
+          if [ -s bash-errors.txt ]; then cat bash-errors.txt; exit 1; fi
+
+      - name: vim plugins install
+        run: vim -es -u ~/.vimrc -i NONE -c 'PlugInstall --sync' -c qa
+
+      - name: vim starts cleanly
+        run: |
+          vim -es -u ~/.vimrc -i NONE \
+            -c 'redir! > vim-messages.txt' -c 'silent messages' -c 'redir END' -c qa \
+            > vim-output.txt 2>&1
+          cat vim-messages.txt vim-output.txt
+          if grep -qE 'E[0-9]+:|Error detected' vim-messages.txt vim-output.txt; then exit 1; fi
+
+      - name: tmux starts cleanly
+        run: |
+          # First start clones tpm and installs the plugins (see ~/.tmux.conf)
+          tmux new-session -d -s ci
+          test -d ~/.tmux/plugins/tpm || { echo "tpm not installed"; exit 1; }
+          test -d ~/.tmux/plugins/tmux-cpu || { echo "tmux plugins not installed"; exit 1; }
+          # source-file prints config errors and exits non-zero on them
+          tmux source-file ~/.tmux.conf
+          tmux kill-server
