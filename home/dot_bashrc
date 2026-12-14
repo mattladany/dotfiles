@@ -60,6 +60,7 @@ alias bashrc='chezmoi edit --apply ~/.bashrc'
 alias bashprof='chezmoi edit --apply ~/.bash_profile'
 alias vimrc='chezmoi edit --apply ~/.vimrc'
 alias tconf='chezmoi edit --apply ~/.tmux.conf'
+alias starconf='chezmoi edit --apply ~/.config/starship.toml'
 
 # Git aliases
 alias gpull='git pull'  # pull
@@ -78,7 +79,12 @@ if [[ $TMUX_PANE ]]; then
   HISTFILE=$HOME/.bash_history_tmux_${TMUX_PANE:1}
 fi
 
-# Command Prompt: [user@host] [~/current/dir]$
-# Bash's own \u, \h and \w escapes avoid running whoami and hostname at every
-# prompt. Not exported, so other shells don't inherit bash-only escapes.
-PS1='[\u@\h] [\w]\$ '
+# Command Prompt: Starship (installed by chezmoi into ~/.local/bin, configured
+# in ~/.config/starship.toml). Without it, fall back to [user@host] [~/dir]$
+if command -v starship >/dev/null 2>&1; then
+  eval "$(starship init bash)"
+else
+  # Bash's own \u, \h and \w escapes avoid running whoami and hostname at
+  # every prompt. Not exported, so other shells don't inherit bash-only escapes.
+  PS1='[\u@\h] [\w]\$ '
+fi

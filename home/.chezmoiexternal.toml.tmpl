@@ -1,0 +1,16 @@
+{{- /* Starship prompt binary, pinned. To upgrade, bump $version. */ -}}
+{{- $version := "1.28.0" -}}
+{{- $arch := get (dict "amd64" "x86_64" "arm64" "aarch64") .chezmoi.arch -}}
+{{- $target := get (dict "linux" "unknown-linux-musl" "darwin" "apple-darwin" "windows" "pc-windows-msvc") .chezmoi.os -}}
+{{- if and $arch $target }}
+{{-   $windows := eq .chezmoi.os "windows" }}
+{{-   $exe := ternary "starship.exe" "starship" $windows }}
+{{-   $ext := ternary "zip" "tar.gz" $windows }}
+
+# Installed under $HOME so it survives GCP Cloud Workstation restarts
+[".local/bin/{{ $exe }}"]
+    type = "archive-file"
+    url = "https://github.com/starship/starship/releases/download/v{{ $version }}/starship-{{ $arch }}-{{ $target }}.{{ $ext }}"
+    path = "{{ $exe }}"
+    executable = true
+{{- end }}

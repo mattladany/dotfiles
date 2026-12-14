@@ -21,6 +21,13 @@ jobs:
       - name: Apply dotfiles (same command as the README)
         run: sh -c "$(curl -fsLS get.chezmoi.io)" -- -b ~/.local/bin init --apply --source "$GITHUB_WORKSPACE"
 
+      # -l: a login shell, so .bash_profile puts ~/.local/bin on PATH
+      - name: Starship is installed and used as the prompt
+        run: |
+          ~/.local/bin/starship --version
+          ~/.local/bin/starship print-config > /dev/null
+          bash -lic 'echo "$PROMPT_COMMAND"' | grep starship
+
       # -N: vim started with -u keeps 'compatible' on, which breaks line continuation
       - name: vim loads without errors
         run: |
