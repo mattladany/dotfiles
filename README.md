@@ -23,7 +23,17 @@ vim and tmux plugins install themselves the first time vim and tmux start. The [
 sh -c "$(curl -fsLS get.chezmoi.io)" -- -b ~/.local/bin init --apply mattladany
 ```
 
-This installs chezmoi to `~/.local/bin`, clones this repository to `~/.local/share/chezmoi`, and copies the dotfiles into `$HOME`.
+This installs chezmoi to `~/.local/bin`, clones this repository to `~/.local/share/chezmoi`, and copies the dotfiles into `$HOME`. Follow this up with:
+
+```sh
+exec bash -l
+```
+
+to replace the current shell with a fresh login shell.
+
+### Machine-specific settings
+
+If the machine already has its own `~/.bashrc` or `~/.bash_profile` (a distro default, or one set up by an image or installer), `chezmoi apply` moves it to `~/.bashrc.local` or `~/.bash_profile.local` instead of overwriting it. The managed files source those, so the machine's settings keep working without being added to this repository. Put any other settings for just one machine there too.
 
 ## Making changes
 
@@ -35,18 +45,3 @@ chezmoi cd                       # then commit and push as usual
 ```
 
 To pull in changes made on another machine: `chezmoi update`.
-
-## Migrating from the old symlink setup
-
-Machines set up with the old `install/bootstrap.sh` have `~/.bashrc` and friends symlinked into a clone of this repository. Run the installation command above; `chezmoi apply` replaces each symlink with a regular file. Once `chezmoi diff` shows nothing, the old clone can be deleted.
-
-## To Do's
-
-* [x] Update each symlink file one by one to make sure it works with today's versions
-  * [x] `bash/symlink.bash_profile`
-  * [x] `bash/symlink.bashrc`
-  * [x] `tmux/symlink.tmux.conf`
-  * [x] `vim/symlink.vimrc`
-* [x] Swap Travis CI for GitHub Actions
-* [x] Swap `install/bootstrap.sh` for chezmoi
-* [x] Swap the custom `PS1` prompt for Starship

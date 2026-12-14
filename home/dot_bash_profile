@@ -41,6 +41,12 @@ if [ "$(uname -s)" = "Darwin" ]; then
   defaults write NSGlobalDomain ApplePressAndHoldEnabled -bool false
 fi
 
+# This machine's own settings, kept out of the dotfiles repo (chezmoi moves a
+# pre-existing ~/.bash_profile here on first apply)
+if [ -f "$HOME/.bash_profile.local" ]; then
+  source "$HOME/.bash_profile.local"
+fi
+
 # sourcing .bashrc if it exists (last, so it sees the full PATH)
 if [ -f "$HOME/.bashrc" ]; then
   source "$HOME/.bashrc"

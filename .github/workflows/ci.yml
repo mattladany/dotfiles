@@ -16,7 +16,17 @@ jobs:
 
       # SC1090/SC1091: shellcheck can't follow files sourced from $HOME
       - name: shellcheck
-        run: shellcheck --shell=bash --exclude=SC1090,SC1091 home/dot_bashrc home/dot_bash_profile
+        run: |
+          shellcheck --shell=bash --exclude=SC1090,SC1091 home/dot_bashrc home/dot_bash_profile
+          shellcheck home/run_before_preserve-local-bash.sh
+
+      # Stand-ins for a machine's own bash files, which chezmoi should move to
+      # *.local rather than overwrite. Like many distro defaults, this
+      # .bash_profile sources ~/.bashrc itself.
+      - name: Create pre-existing bash files
+        run: |
+          echo 'export OLD_RC=$((OLD_RC+1))' > ~/.bashrc
+          printf '%s\n' '. ~/.bashrc' 'export OLD_PROFILE=1' > ~/.bash_profile
 
       - name: Apply dotfiles (same command as the README)
         run: sh -c "$(curl -fsLS get.chezmoi.io)" -- -b ~/.local/bin init --apply --source "$GITHUB_WORKSPACE"
@@ -27,6 +37,13 @@ jobs:
           ~/.local/bin/starship --version
           ~/.local/bin/starship print-config > /dev/null
           bash -lic 'echo "$PROMPT_COMMAND"' | grep starship
+
+      # Each old file still runs, and ~/.bashrc.local exactly once
+      - name: Pre-existing bash files are kept as *.local and still sourced
+        run: |
+          grep -q OLD_RC ~/.bashrc.local
+          grep -q OLD_PROFILE ~/.bash_profile.local
+          bash -lic 'echo "$OLD_RC $OLD_PROFILE"' | tail -1 | grep -x '1 1'
 
       # -N: vim started with -u keeps 'compatible' on, which breaks line continuation
       - name: vim loads without errors

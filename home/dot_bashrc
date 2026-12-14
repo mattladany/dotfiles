@@ -9,6 +9,14 @@ case $- in
   *) return ;;
 esac
 
+# Load once per shell: a machine's ~/.bash_profile.local often sources
+# ~/.bashrc itself, before ~/.bash_profile does. Not exported, so new shells
+# still load it.
+if [ -n "$BASHRC_LOADED" ]; then
+  return
+fi
+BASHRC_LOADED=1
+
 # don't put duplicate lines or lines starting with space in the history.
 # See bash(1) for more options
 HISTCONTROL=ignoreboth
@@ -71,12 +79,19 @@ alias gpush='git push'  # push
 alias gitac='git add . && git commit' # add all and commit
 
 # Quick way of re-sourcing the .bashrc and .bash_profile files
-alias sbash='source ~/.bashrc'
-alias sprof='source ~/.bash_profile'
+alias sbash='unset BASHRC_LOADED; source ~/.bashrc'
+alias sprof='unset BASHRC_LOADED; source ~/.bash_profile'
 
 # Unique bash history for tmux panes
 if [[ $TMUX_PANE ]]; then
   HISTFILE=$HOME/.bash_history_tmux_${TMUX_PANE:1}
+fi
+
+# This machine's own settings, kept out of the dotfiles repo (chezmoi moves a
+# pre-existing ~/.bashrc here on first apply). Before the prompt setup, so a
+# distro default PS1 in it doesn't replace Starship.
+if [ -f "$HOME/.bashrc.local" ]; then
+  source "$HOME/.bashrc.local"
 fi
 
 # Command Prompt: Starship (installed by chezmoi into ~/.local/bin, configured
