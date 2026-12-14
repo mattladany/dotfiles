@@ -15,7 +15,7 @@ These are my configuration and customization files for Linux, managed with [chez
 
 On GCP Cloud Workstations, anything installed outside `$HOME` is lost when the workstation restarts, so bake these into the workstation image rather than installing them with `apt`.
 
-vim and tmux plugins install themselves the first time vim and tmux start.
+vim and tmux plugins install themselves the first time vim and tmux start. The [Starship](https://starship.rs/) prompt installs itself into `~/.local/bin` on `chezmoi apply`; until it does, bash falls back to a plain `[user@host] [~/dir]$` prompt.
 
 ## Installation
 
@@ -30,7 +30,7 @@ This installs chezmoi to `~/.local/bin`, clones this repository to `~/.local/sha
 Edit a file through chezmoi so the change lands in the source repository:
 
 ```sh
-chezmoi edit --apply ~/.bashrc   # or the bashrc, bashprof, vimrc and tconf aliases
+chezmoi edit --apply ~/.bashrc   # or the bashrc, bashprof, vimrc, tconf and starconf aliases
 chezmoi cd                       # then commit and push as usual
 ```
 
@@ -49,4 +49,4 @@ Machines set up with the old `install/bootstrap.sh` have `~/.bashrc` and friends
   * [x] `vim/symlink.vimrc`
 * [x] Swap Travis CI for GitHub Actions
 * [x] Swap `install/bootstrap.sh` for chezmoi
-* [ ] Swap the custom `PS1` prompt for Starship
+* [x] Swap the custom `PS1` prompt for Starship
