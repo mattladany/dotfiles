@@ -11,9 +11,9 @@ These are my configuration and customization files for Linux, managed with [chez
 * _git_
 * _tmux (version >= 3.2)_
 * _curl_
-* A Powerline or Nerd Font in your terminal, for vim-airline's symbols
+* A Powerline or Nerd Font, for vim-airline's symbols. Install it on the machine running your terminal emulator (for SSH or the Cloud Workstations web terminal, that's your local machine, not the remote host) and select it in the terminal's settings
 
-On GCP Cloud Workstations, anything installed outside `$HOME` is lost when the workstation restarts, so bake these into the workstation image rather than installing them with `apt`.
+On GCP Cloud Workstations, anything installed outside `$HOME` is lost when the workstation restarts, so bake the tools above (everything but the font) into the workstation image rather than installing them with `apt`.
 
 vim and tmux plugins install themselves the first time vim and tmux start. The [Starship](https://starship.rs/) prompt installs itself into `~/.local/bin` on `chezmoi apply`; until it does, bash falls back to a plain `[user@host] [~/dir]$` prompt.
 
