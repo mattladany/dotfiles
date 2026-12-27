@@ -57,3 +57,70 @@ jobs:
         run: |
           tmux new-session -d
           tmux source-file ~/.tmux.conf
+
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v5
+      - run: choco install vim -y --no-progress
+
+      # Stand-in for a machine's own profile, which should keep working
+      - name: Create a pre-existing PowerShell profile
+        run: |
+          $path = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'WindowsPowerShell\Microsoft.PowerShell_profile.ps1'
+          New-Item -ItemType Directory -Force (Split-Path $path) | Out-Null
+          Set-Content $path "Set-Alias k kubectl"
+
+      - name: Apply dotfiles (same command as the README)
+        run: iex "&{$(irm 'https://get.chezmoi.io/ps1')} -b '~/.local/bin' -- init --apply --source '$env:GITHUB_WORKSPACE'"
+
+      - name: Bash and tmux files are skipped
+        run: |
+          foreach ($file in '.bashrc', '.bash_profile', '.tmux.conf') {
+            if (Test-Path "$HOME\$file") { throw "$file was installed" }
+          }
+
+      - name: Applying again adds nothing to the profiles
+        run: |
+          & "$HOME\.local\bin\chezmoi.exe" apply --source $env:GITHUB_WORKSPACE
+          if ($LASTEXITCODE -ne 0) { throw 'chezmoi apply failed' }
+          foreach ($folder in 'WindowsPowerShell', 'PowerShell') {
+            $path = Join-Path ([Environment]::GetFolderPath('MyDocuments')) "$folder\Microsoft.PowerShell_profile.ps1"
+            $count = @(Select-String -Path $path -SimpleMatch 'added by chezmoi').Count
+            if ($count -ne 1) { throw "$path has $count chezmoi lines" }
+          }
+
+      # GitHub runs steps with -NoProfile, so load $PROFILE explicitly
+      - name: Profile loads in Windows PowerShell 5.1
+        run: &check-profile |
+          $ErrorActionPreference = 'Stop'
+          . $PROFILE
+          Get-Command chezmoi, starship, gits, ll, sprof | Out-Null
+          if ("$function:prompt" -notmatch 'starship') { throw 'Starship is not the prompt' }
+          if ($PSVersionTable.PSVersion.Major -eq 5) { Get-Alias k | Out-Null }
+          sprof
+
+      - name: Profile loads in PowerShell 7
+        shell: pwsh
+        run: *check-profile
+
+      - name: Native Vim loads without errors
+        run: |
+          $vim = (Get-ChildItem C:\tools\vim, 'C:\Program Files\Vim' -Recurse -Filter vim.exe -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
+          if (-not $vim) { throw 'vim.exe not found' }
+          & $vim -N -es -u "$HOME\.vimrc" -i NONE -c 'PlugInstall --sync' -c qa | Out-Null
+          & $vim -N -es -u "$HOME\.vimrc" -i NONE -c 'redir! > vim.log' -c 'silent messages' -c 'silent echo g:colors_name' -c 'redir END' -c qa | Out-Null
+          Get-Content vim.log
+          if (Select-String -Path vim.log -Pattern 'E\d+:') { throw 'Vim reported errors' }
+          if (-not (Select-String -Path vim.log -Pattern '^hybrid')) { throw 'hybrid colors not loaded' }
+          if (-not (Test-Path "$HOME\.vim\plugged\vim-airline")) { throw 'Vim plugins not installed' }
+
+      - name: Git Bash's Vim loads without errors
+        shell: bash
+        run: |
+          vim -N -es -u ~/.vimrc -i NONE -c 'redir! > vim.log' -c 'silent messages' -c 'redir END' -c qa
+          cat vim.log
+          ! grep -E 'E[0-9]+:' vim.log
