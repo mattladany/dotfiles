@@ -18,7 +18,7 @@ jobs:
       - name: shellcheck
         run: |
           shellcheck --shell=bash --exclude=SC1090,SC1091 home/dot_bashrc home/dot_bash_profile
-          shellcheck home/run_before_preserve-local-bash.sh
+          shellcheck home/run_before_preserve-local-bash.sh test/vim.sh
 
       # Stand-ins for a machine's own bash files, which chezmoi should move to
       # *.local rather than overwrite. Like many distro defaults, this
@@ -34,7 +34,6 @@ jobs:
       # -l: a login shell, so .bash_profile puts ~/.local/bin on PATH
       - name: Starship is installed and used as the prompt
         run: |
-          ~/.local/bin/starship --version
           ~/.local/bin/starship print-config > /dev/null
           bash -lic 'echo "$PROMPT_COMMAND"' | grep starship
 
@@ -49,9 +48,7 @@ jobs:
       - name: vim loads without errors
         run: |
           vim -N -es -u ~/.vimrc -i NONE -c 'PlugInstall --sync' -c qa
-          vim -N -es -u ~/.vimrc -i NONE -c 'redir! > vim.log' -c 'silent messages' -c 'redir END' -c qa
-          cat vim.log
-          ! grep -E 'E[0-9]+:' vim.log
+          bash test/vim.sh
 
       - name: tmux loads without errors
         run: |
@@ -77,14 +74,12 @@ jobs:
       - name: Apply dotfiles (same command as the README)
         run: iex "&{$(irm 'https://get.chezmoi.io/ps1')} -b '~/.local/bin' -- init --apply --source '$env:GITHUB_WORKSPACE'"
 
-      - name: Bash and tmux files are skipped
+      - name: Bash and tmux files are skipped, and applying again adds nothing to the profiles
         run: |
           foreach ($file in '.bashrc', '.bash_profile', '.tmux.conf') {
             if (Test-Path "$HOME\$file") { throw "$file was installed" }
           }
 
-      - name: Applying again adds nothing to the profiles
-        run: |
           & "$HOME\.local\bin\chezmoi.exe" apply --source $env:GITHUB_WORKSPACE
           if ($LASTEXITCODE -ne 0) { throw 'chezmoi apply failed' }
           foreach ($folder in 'WindowsPowerShell', 'PowerShell') {
@@ -120,7 +115,4 @@ jobs:
 
       - name: Git Bash's Vim loads without errors
         shell: bash
-        run: |
-          vim -N -es -u ~/.vimrc -i NONE -c 'redir! > vim.log' -c 'silent messages' -c 'redir END' -c qa
-          cat vim.log
-          ! grep -E 'E[0-9]+:' vim.log
+        run: bash test/vim.sh
