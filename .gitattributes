@@ -1,3 +1,6 @@
+# LF everywhere: Git for Windows defaults to CRLF, which breaks bash files
+* text=auto eol=lf
+
 home/dot_vim/colors/**  linguist-vendored
 home/dot_vimrc          linguist-language=vim
 home/dot_tmux.conf      linguist-language=Shell

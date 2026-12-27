@@ -1,0 +1,10 @@
+{{- /* Target paths (relative to ~) that chezmoi skips on each OS */ -}}
+{{ if eq .chezmoi.os "windows" -}}
+.bashrc
+.bash_profile
+.tmux.conf
+preserve-local-bash.sh
+{{ else -}}
+.config/powershell
+load-powershell-profile.ps1
+{{ end -}}
