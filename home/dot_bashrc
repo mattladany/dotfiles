@@ -37,6 +37,10 @@ else
   export LSCOLORS=ExFxCxDxBxegedabagacad
 fi
 
+# Default editor, for git, chezmoi edit, etc.
+export EDITOR=vim
+export VISUAL=vim
+
 ################################### Aliases ####################################
 
 # cd mistypes, and multi-back traversals
@@ -93,6 +97,15 @@ fi
 if [ -f "$HOME/.bashrc.local" ]; then
   source "$HOME/.bashrc.local"
 fi
+
+# fzf (installed by chezmoi into ~/.local/bin): fuzzy Ctrl-R history search,
+# Ctrl-T file search and Alt-C cd, in a panel below the prompt. Skipped if fzf
+# is missing, or older than 0.48 (no --bash).
+if fzf_setup=$(fzf --bash 2>/dev/null); then
+  export FZF_DEFAULT_OPTS='--height=40% --layout=reverse --border'
+  eval "$fzf_setup"
+fi
+unset fzf_setup
 
 # Command Prompt: Starship (installed by chezmoi into ~/.local/bin, configured
 # in ~/.config/starship.toml). Without it, fall back to [user@host] [~/dir]$

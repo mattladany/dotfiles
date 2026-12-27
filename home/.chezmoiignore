@@ -4,7 +4,12 @@
 .bash_profile
 .tmux.conf
 preserve-local-bash.sh
+{{- /* Windows Terminal writes this file the first time it opens */}}
+{{-   if not (stat (joinPath .chezmoi.destDir "AppData/Local/Packages/Microsoft.WindowsTerminal_8wekyb3d8bbwe/LocalState/settings.json")) }}
+AppData
+{{-   end }}
 {{ else -}}
+AppData
 .config/powershell
 load-powershell-profile.ps1
 {{ end -}}

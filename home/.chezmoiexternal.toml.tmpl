@@ -14,3 +14,28 @@
     path = "{{ $exe }}"
     executable = true
 {{- end }}
+
+{{- /* delta, the pager in ~/.config/git/config, pinned the same way */ -}}
+{{- $version = "0.25.0" -}}
+{{- $target = get (dict "linux/amd64" "x86_64-unknown-linux-musl" "linux/arm64" "aarch64-unknown-linux-gnu" "windows/amd64" "x86_64-pc-windows-msvc") (printf "%s/%s" .chezmoi.os .chezmoi.arch) -}}
+{{- if $target }}
+{{-   $windows := eq .chezmoi.os "windows" }}
+{{-   $exe := ternary "delta.exe" "delta" $windows }}
+
+[".local/bin/{{ $exe }}"]
+    type = "archive-file"
+    url = "https://github.com/dandavison/delta/releases/download/{{ $version }}/delta-{{ $version }}-{{ $target }}.{{ ternary "zip" "tar.gz" $windows }}"
+    path = "delta-{{ $version }}-{{ $target }}/{{ $exe }}"
+    executable = true
+{{- end }}
+
+{{- /* fzf, set up in ~/.bashrc (so not on Windows), pinned the same way */ -}}
+{{- $version = "0.77.0" -}}
+{{- if and (eq .chezmoi.os "linux") (has .chezmoi.arch (list "amd64" "arm64")) }}
+
+[".local/bin/fzf"]
+    type = "archive-file"
+    url = "https://github.com/junegunn/fzf/releases/download/v{{ $version }}/fzf-{{ $version }}-linux_{{ .chezmoi.arch }}.tar.gz"
+    path = "fzf"
+    executable = true
+{{- end }}
