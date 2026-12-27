@@ -1,0 +1,39 @@
+# Git settings by Matt Ladany, shared by every machine. Needs git 2.37+.
+#
+# Git reads this file first, then ~/.gitconfig, which wins. Put your name and
+# email there, along with any other settings for just one machine.
+
+[core]
+	editor = vim
+	autocrlf = false
+	eol = lf
+	whitespace = cr-at-eol
+	# delta is installed by chezmoi. Without it, use the normal pager
+	pager = "if command -v delta >/dev/null 2>&1; then delta; else ${PAGER:-less}; fi"
+
+[interactive]
+	# Colors for `git add -p`
+	diffFilter = "if command -v delta >/dev/null 2>&1; then delta --color-only; else cat; fi"
+
+[delta]
+	dark = true
+	line-numbers = true
+	navigate = true  # n and N jump between files
+
+[init]
+	defaultBranch = main
+
+[pull]
+	rebase = true
+
+[rebase]
+	autoStash = true
+
+[fetch]
+	prune = true
+
+[push]
+	autoSetupRemote = true
+
+[merge]
+	conflictStyle = zdiff3

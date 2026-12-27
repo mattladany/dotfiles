@@ -17,6 +17,13 @@ if ((Test-Path $localBin) -and (($env:PATH -split ';').TrimEnd('\') -notcontains
 }
 Remove-Variable localBin
 
+# Default editor, for git, chezmoi edit, etc. Skipped if vim isn't on PATH, so
+# chezmoi edit can still fall back to Notepad.
+if (Get-Command vim -CommandType Application -ErrorAction SilentlyContinue) {
+    $env:EDITOR = 'vim'
+    $env:VISUAL = 'vim'
+}
+
 ################################### Aliases ####################################
 
 # Multi-back traversals (cd.. is built in)

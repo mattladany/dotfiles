@@ -37,6 +37,19 @@ jobs:
           ~/.local/bin/starship print-config > /dev/null
           bash -lic 'echo "$PROMPT_COMMAND"' | grep starship
 
+      - name: git uses the shared settings and delta
+        run: |
+          test "$(git config core.editor)" = vim
+          test -f ~/.gitconfig
+          ~/.local/bin/delta --version
+          printf 'a\n' > a.tmp; printf 'b\n' > b.tmp
+          (git diff --no-index a.tmp b.tmp || true) | ~/.local/bin/delta --paging=never
+
+      - name: fzf shortcuts and the default editor are set up
+        run: |
+          bash -lic 'declare -F __fzf_history__'
+          bash -lic 'echo "$EDITOR $VISUAL"' | tail -1 | grep -x 'vim vim'
+
       # Each old file still runs, and ~/.bashrc.local exactly once
       - name: Pre-existing bash files are kept as *.local and still sourced
         run: |
@@ -71,8 +84,28 @@ jobs:
           New-Item -ItemType Directory -Force (Split-Path $path) | Out-Null
           Set-Content $path "Set-Alias k kubectl"
 
+      # Stand-in for the file Windows Terminal writes the first time it opens
+      - name: Create Windows Terminal settings
+        run: |
+          $path = "$HOME\AppData\Local\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json"
+          New-Item -ItemType Directory -Force (Split-Path $path) | Out-Null
+          Set-Content $path '{ "copyOnSelect": true, "profiles": { "defaults": {}, "list": [] } }'
+          Add-Content $env:GITHUB_ENV "WT_SETTINGS=$path" -Encoding utf8
+
       - name: Apply dotfiles (same command as the README)
         run: iex "&{$(irm 'https://get.chezmoi.io/ps1')} -b '~/.local/bin' -- init --apply --source '$env:GITHUB_WORKSPACE'"
+
+      - name: git uses the shared settings and delta
+        run: |
+          if ((git config core.editor) -ne 'vim') { throw 'Shared git config not loaded' }
+          & "$HOME\.local\bin\delta.exe" --version
+          if ($LASTEXITCODE -ne 0) { throw 'delta does not run' }
+
+      - name: Windows Terminal gets the font and keeps its other settings
+        run: |
+          $settings = Get-Content -Raw $env:WT_SETTINGS | ConvertFrom-Json
+          if ($settings.profiles.defaults.font.face -ne 'JetBrainsMono Nerd Font') { throw 'Font not set' }
+          if ($settings.copyOnSelect -ne $true) { throw 'Other settings were lost' }
 
       - name: Bash and tmux files are skipped, and applying again adds nothing to the profiles
         run: |

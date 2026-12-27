@@ -1,0 +1,10 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /* Sets only the default font. The file is left as is once the font is
+       set, because Windows Terminal reformats it whenever it saves. */ -}}
+{{- $font := "JetBrainsMono Nerd Font" -}}
+{{- $settings := fromJsonc .chezmoi.stdin -}}
+{{- if eq (dig "profiles" "defaults" "font" "face" "" $settings) $font -}}
+{{-   .chezmoi.stdin -}}
+{{- else -}}
+{{-   $settings | setValueAtPath "profiles.defaults.font.face" $font | toPrettyJson "    " -}}
+{{- end -}}
