@@ -4,13 +4,13 @@
 
 These are my configuration and customization files for Linux, managed with [chezmoi](https://www.chezmoi.io/). The files chezmoi copies into `$HOME` live in [`home/`](home).
 
-## Dependencies
+## Prerequisites
 
-* _bash (version >= 3.2)_
-* _vim (version >= 8.1)_
-* _git_
-* _tmux (version >= 3.2)_
-* _curl_
+* bash
+* git
+* vim
+* tmux (3.0+)
+* curl
 * A Powerline or Nerd Font, for vim-airline's symbols. Install it on the machine running your terminal emulator (for SSH or the Cloud Workstations web terminal, that's your local machine, not the remote host) and select it in the terminal's settings
 
 On GCP Cloud Workstations, anything installed outside `$HOME` is lost when the workstation restarts, so bake the tools above (everything but the font) into the workstation image rather than installing them with `apt`.
